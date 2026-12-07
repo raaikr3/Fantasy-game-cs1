@@ -18,6 +18,7 @@ class Companion:
     """Represents a recruited companion in the guild"""
     name: str
 
+
 @dataclass
 class State:
     """The player's game state that tracks all their choices and progress"""
@@ -25,9 +26,11 @@ class State:
     choose_destiny: str = ""
     guild_name: str = ""
     has_map: bool = False
+    has_power: bool = False
     guild_members: list[Companion] = field(default_factory=list)
     guild_motto: str = " "
-    
+
+
 @route
 def index(state: State) -> Page:
     """Shows game starting page and player inputs their name"""
@@ -41,8 +44,9 @@ def index(state: State) -> Page:
         ],
     )
 
+
 @route
-def choose_destiny(state: State, name: str)->Page:
+def choose_destiny(state: State, name: str) -> Page:
     """Lets the player choose their destiny, being a villager or adventurer"""
     state.name = name
     return Page(
@@ -50,23 +54,26 @@ def choose_destiny(state: State, name: str)->Page:
         content=[
             "Choose your destiny!",
             Button(text="Villager", url="/villager"),
-            Button(text="Adventurer", url="/adventurer")
-        ]
+            Button(text="Adventurer", url="/adventurer"),
+        ],
     )
-    
+
+
 @route
-def villager(state: State) ->Page:
+def villager(state: State) -> Page:
     """Shows the path of being a villager, this also ends the gameplay"""
     state.choose_destiny = "Villager"
     return Page(
         state=state,
-        content=["You live a peaceful life and watch the heroes pass through. A young mage seems to be making waves across the land.",
-                 Button(text="Try again", url="/choose_destiny?name="+state.name),
-                ],
+        content=[
+            "You live a peaceful life and watch the heroes pass through. A young mage seems to be making waves across the land.",
+            Button(text="Try again", url="/choose_destiny?name=" + state.name),
+        ],
     )
-    
+
+
 @route
-def adventurer(state: State)->Page:
+def adventurer(state: State) -> Page:
     """Shows the adventurer path giving the player to choose their guild name"""
     state.choose_destiny = "Adventurer"
     return Page(
@@ -77,9 +84,10 @@ def adventurer(state: State)->Page:
             Button(text="Next", url="/guild_setup"),
         ],
     )
-    
+
+
 @route
-def guild_setup(state: State, guild_name: str, guild_motto: str = "For Honor and Glory")-> Page:
+def guild_setup(state: State, guild_name: str, guild_motto: str = "For Honor and Glory") -> Page:
     """Stores the user's guild name and motto to see"""
     state.guild_name = guild_name
     state.guild_motto = guild_motto
@@ -92,45 +100,45 @@ def guild_setup(state: State, guild_name: str, guild_motto: str = "For Honor and
             Button(text="Continue", url="/recruit_members"),
         ],
     )
-    
+
+
 @route
-def recruit_members(state: State)-> Page:
+def recruit_members(state: State) -> Page:
     """Checks the user's name to determine special companion"""
     companion_map = {
         "Arin": "Lyra the Wise",
         "Nyx": "Darius the Shadow",
         "Gareth": "Oren the Brave",
         "Selene": "Mira the Moonblade",
-        "Rowan": "Thorne the Archer"
-        }
+        "Rowan": "Thorne the Archer",
+    }
     if state.name in companion_map:
         companion_name = companion_map[state.name]
         message = companion_name + " joins your guild as your trusted companion!"
     else:
         companion_name = "a wandering swordsman"
         message = "A wandering swordsman joins your guild."
-        
+
     state.guild_members.append(Companion(name=companion_name))
-    
+
     return Page(
         state=state,
         content=[
             message,
             Button(text="Continue", url="/choose_destination"),
-            ],
-        )
+        ],
+    )
+
 
 @route
-def choose_destination(state: State)->Page:
+def choose_destination(state: State) -> Page:
     """Lets the player choose their next destination. The choice here matters"""
-    
-    
     member_names = []
     for member in state.guild_members:
         member_names.append(member.name)
-        
+
     guild_list = "Guild Members: " + ", ".join(member_names) if member_names else "No guild members yet."
-    
+
     return Page(
         state=state,
         content=[
@@ -142,8 +150,10 @@ def choose_destination(state: State)->Page:
             Button(text="Mysterious Forest", url="/mysterious_forest"),
         ],
     )
+
+
 @route
-def mountain_pass(state: State)->Page:
+def mountain_pass(state: State) -> Page:
     """Player reaches a dangerous region and must choose what to do"""
     if state.has_map:
         return Page(
@@ -162,31 +172,34 @@ def mountain_pass(state: State)->Page:
         ],
     )
 
+
 @route
-def divide_fail(state: State)->Page:
+def divide_fail(state: State) -> Page:
     """Gives the game over sequence if the player comes here first"""
     return Page(
         state=state,
         content=[
             "You attempt to cross the Great Divide, but a colossal guardian blocks your path. With a single blow, it sends you crashing back down the mountain.",
             Button(text="Game Over", url="/index"),
-            ],
-        )
+        ],
+    )
+
 
 @route
-def train_up(state: State)->Page:
+def train_up(state: State) -> Page:
     """The player trains here allowing them to progress"""
-    state.has_power=True
+    state.has_power = True
     return Page(
         state=state,
         content=[
             "You travel to an ancient temple to train and unlock hidden powers.",
             Button(text="Cross the Great Divide", url="/divide_choice"),
-            ],
-        )
+        ],
+    )
+
 
 @route
-def divide_choice(state: State)->Page:
+def divide_choice(state: State) -> Page:
     """Player faces a guardian and can choose to attack or flee"""
     return Page(
         state=state,
@@ -194,35 +207,36 @@ def divide_choice(state: State)->Page:
             "You reach the Great Divide again, but the guardian rises to challenge you.",
             Button(text="Attack", url="/divide_attack"),
             Button(text="Retreat", url="/train_up"),
-            ],
-        )
+        ],
+    )
+
 
 @route
-def divide_attack(state: State)->Page:
+def divide_attack(state: State) -> Page:
     """The player can block and counter to buy them enough time to survive"""
     return Page(
         state=state,
         content=[
             "It strikes, but you block and counter using your newfound powers. A distant commotion draws the guardian's attention, and you are allowed to pass.",
             Button(text="Cross the Great Divide", url="/win_page"),
-            ],
-        )
+        ],
+    )
+
 
 @route
-def win_page(state: State)->Page:
+def win_page(state: State) -> Page:
     """The victory page after crossing into a new land."""
     return Page(
         state=state,
         content=[
             "You've crossed into the Forgotten Kingdom and earned a great reputation across the realm. Tales spread of Leader " + state.name + " of the " + state.guild_name + ".",
             Button(text="To Be Continued", url="/index"),
-            ],
-        )
-        
+        ],
+    )
 
-    
+
 @route
-def mysterious_forest(state: State)->Page:
+def mysterious_forest(state: State) -> Page:
     """This handles the mysterious forest where the user gains the map to progress"""
     state.has_map = True
     return Page(
@@ -232,9 +246,9 @@ def mysterious_forest(state: State)->Page:
             Button(text="Go back", url="/choose_destination"),
         ],
     )
-                
-    
-state =  State()
+
+
+state = State()
 
 page = index(state)
 assert_equal(page.content[0], "Welcome to the Realm of Legends! State your name...")
@@ -259,6 +273,7 @@ assert_equal(page.content[0], "Lyra the Wise joins your guild as your trusted co
 page = choose_destination(state)
 assert_equal(page.content[0], "You're a small guild, where to, leader?")
 assert_equal(page.content[1].startswith("Guild name:"), True)
+assert_equal(page.content[3], "Guild Members: Lyra the Wise")
 
 page = mountain_pass(state)
 assert_equal(page.content[0], "The twisting paths make it impossible to navigate. You aren't prepared yet.")
@@ -271,4 +286,3 @@ page = mountain_pass(state)
 assert_equal(page.content[0], "Not bad, you made it to the Mountain Pass. But the monsters here are fierce. Where to now?")
 
 start_server(State())
-
